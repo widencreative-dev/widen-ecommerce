@@ -13,7 +13,7 @@ const GA4_ID = "";                 // ex.: "G-XXXXXXXXXX"
 const ADS_ID = "";                 // ex.: "AW-123456789"
 const ADS_ROTULO_FORM = "";        // rótulo de conversão do Google Ads para o formulário
 const ADS_ROTULO_WHATS = "";       // rótulo de conversão do Google Ads para o clique no WhatsApp
-const META_PIXEL_ID = "102687726169223"; // Pixel da Meta (o mesmo do site atual)
+const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
 
 (function () {
   "use strict";
