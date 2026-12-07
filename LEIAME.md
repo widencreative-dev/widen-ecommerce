@@ -18,6 +18,8 @@ Se o site principal novo for para a raiz, inclua `https://widencreative.com/ecom
 ## Formulário
 Cada envio abre o WhatsApp e, em paralelo, faz um POST em JSON para o webhook do n8n (`assets/js/site.js` → `WEBHOOK_URL`). O envio leva `origem: "ecommerce"` e as UTMs da URL. Se o webhook falhar, o WhatsApp abre do mesmo jeito.
 
+O servidor guarda `site.js` e `site.css` em cache por 1 ano. Ao alterar um deles, mude o `?v=` no `index.html` e envie os dois arquivos.
+
 ## O que falta preencher
 
 | O quê | Onde |
