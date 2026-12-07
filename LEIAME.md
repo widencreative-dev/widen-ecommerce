@@ -15,11 +15,13 @@ Abra um servidor local nesta pasta. Abrindo o `index.html` direto, o Chrome bloq
 A pasta inteira vai para `/ecommerce/` do domínio: os caminhos são relativos e o canonical já aponta para `https://widencreative.com/ecommerce/`.
 Se o site principal novo for para a raiz, inclua `https://widencreative.com/ecommerce/` no `sitemap.xml` dele. O `sitemap.xml` e o `robots.txt` desta pasta só valem se a página for publicada num domínio próprio.
 
+## Formulário
+Cada envio abre o WhatsApp e, em paralelo, faz um POST em JSON para o webhook do n8n (`assets/js/site.js` → `WEBHOOK_URL`). O envio leva `origem: "ecommerce"` e as UTMs da URL. Se o webhook falhar, o WhatsApp abre do mesmo jeito.
+
 ## O que falta preencher
 
 | O quê | Onde |
 |---|---|
-| Webhook do formulário | `assets/js/site.js` → `WEBHOOK_URL` (hoje `"[INSERIR WEBHOOK]"`). Enquanto não for uma URL, o envio abre o WhatsApp. O site principal usa `https://n8n.widencreative.com/webhook/form-creative`; o envio desta página leva `origem: "ecommerce"` para o fluxo separar os leads. |
 | IDs do Google (GA4 e Ads) e rótulos de conversão | `assets/js/site.js` → `GA4_ID`, `ADS_ID`, `ADS_ROTULO_FORM`, `ADS_ROTULO_WHATS` |
 | Link do TikTok | `index.html`, rodapé (`href="#"`) |
 | Validar respostas do FAQ | As 3 primeiras vieram da página antiga; as outras 5 foram adaptadas do FAQ do site principal. Ao mudar, atualize também o JSON-LD `FAQPage` no `<head>`. |

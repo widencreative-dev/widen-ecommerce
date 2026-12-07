@@ -4,8 +4,8 @@
    ========================================================= */
 
 /* ---------- CONFIGURAÇÃO (preencher aqui) ---------- */
-// URL que recebe o POST em JSON do formulário. Enquanto não for uma URL http(s), o envio cai direto no WhatsApp.
-const WEBHOOK_URL = "[INSERIR WEBHOOK]";
+// URL que recebe o POST em JSON do formulário, em paralelo à abertura do WhatsApp
+const WEBHOOK_URL = "https://n8n.widencreative.com/webhook/7493d3d9-32a0-425c-88ad-62c8c70a6ea1";
 // Número usado em todos os links de WhatsApp do site
 const WHATSAPP = "5527996971809";
 // Rastreamento: deixe vazio o que ainda não existe; nada é carregado sem ID.
@@ -532,7 +532,7 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
       return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     }
 
-    form.addEventListener("submit", async (ev) => {
+    form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const todos = Object.keys(regras).map(validar);
       if (todos.includes(false)) {
@@ -553,34 +553,21 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
         enviado_em: new Date().toISOString(),
       };
       const wa = linkWhats(dados);
-      const webhookOk = /^https?:\/\//i.test(WEBHOOK_URL);
 
-      // sem webhook configurado: vai direto para o WhatsApp
-      if (!webhookOk) {
-        rastrear("lead", { segmento: dados.segmento, faturamento: dados.faturamento });
-        window.open(wa, "_blank", "noopener");
-        mostrarSucesso(wa);
-        return;
-      }
+      // envia ao webhook sem esperar a resposta: o WhatsApp precisa abrir ainda dentro do clique,
+      // senão o navegador bloqueia. keepalive conclui o envio mesmo se a página for para segundo plano.
+      fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+        keepalive: true,
+      })
+        .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); })
+        .catch((e) => console.warn("Falha no envio ao webhook:", e));
 
-      form.classList.add("enviando");
-      try {
-        const r = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(dados),
-        });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        rastrear("lead", { segmento: dados.segmento, faturamento: dados.faturamento });
-        mostrarSucesso(wa);
-      } catch (e) {
-        // se o webhook falhar, o lead não se perde: segue pelo WhatsApp
-        rastrear("lead", { segmento: dados.segmento, faturamento: dados.faturamento, falha_webhook: true });
-        window.open(wa, "_blank", "noopener");
-        mostrarSucesso(wa);
-      } finally {
-        form.classList.remove("enviando");
-      }
+      rastrear("lead", { segmento: dados.segmento, faturamento: dados.faturamento });
+      window.open(wa, "_blank", "noopener");
+      mostrarSucesso(wa);
     });
 
     function mostrarSucesso(wa) {
