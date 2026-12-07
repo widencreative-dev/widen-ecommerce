@@ -465,7 +465,7 @@ html:not(.js) .topo { background: rgba(255, 255, 255, .94); }
   text-transform: uppercase;
 }
 .hero-titulo em { font-style: normal; color: var(--l2); }
-/* do tablet em diante o título fica em duas linhas: "acelere as vendas / do seu e-commerce."
+/* do tablet em diante o título fica em quatro linhas: "criamos sua / loja virtual / pronta para / vender."
    a linha mais longa mede ~10,6× o tamanho da fonte, então a fonte acompanha a largura da coluna */
 .quebra-hero { display: none; }
 @media (min-width: 640px) {

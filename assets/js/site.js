@@ -88,10 +88,20 @@ const META_PIXEL_ID = "102687726169223"; // Pixel da Meta (o mesmo do site atual
     requestAnimationFrame(raf);
   }
 
-  function irPara(alvo) {
-    if (lenis) lenis.scrollTo(alvo, { offset: -84, duration: 1.3 });
+  const TOPO = 84; // altura do cabeçalho fixo
+
+  // Para o formulário: centraliza na área visível abaixo do cabeçalho.
+  // Se ele for mais alto que a tela, alinha o topo dele logo abaixo do cabeçalho.
+  function offsetCentralizado(el) {
+    const livre = window.innerHeight - TOPO;
+    const sobra = livre - el.offsetHeight;
+    return -(TOPO + Math.max(16, sobra / 2));
+  }
+
+  function irPara(alvo, offset = -TOPO) {
+    if (lenis) lenis.scrollTo(alvo, { offset, duration: 1.3 });
     else {
-      const y = alvo === 0 ? 0 : alvo.getBoundingClientRect().top + window.scrollY - 84;
+      const y = alvo === 0 ? 0 : alvo.getBoundingClientRect().top + window.scrollY + offset;
       window.scrollTo({ top: y, behavior: temMovimento() ? "smooth" : "auto" });
     }
   }
@@ -101,11 +111,14 @@ const META_PIXEL_ID = "102687726169223"; // Pixel da Meta (o mesmo do site atual
     if (!a) return;
     const id = a.getAttribute("href");
     if (id === "#" || id.length < 2) return;
-    const alvo = id === "#inicio" ? 0 : document.getElementById(id.slice(1));
+    let alvo = id === "#inicio" ? 0 : document.getElementById(id.slice(1));
     if (alvo === null) return;
     ev.preventDefault();
     fecharMenu();
-    irPara(alvo);
+    // os CTAs de "#contato" vão direto ao formulário, e não ao topo da seção
+    const form = id === "#contato" && document.getElementById("form-contato");
+    if (form) alvo = form;
+    irPara(alvo, form ? offsetCentralizado(form) : -TOPO);
     history.pushState(null, "", id);
     // leva o foco junto, para quem navega por teclado
     if (alvo !== 0) {
