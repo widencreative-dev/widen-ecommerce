@@ -528,7 +528,7 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
     }
 
     function linkWhats(d) {
-      const msg = `Olá, Widen! Sou ${d.nome}, da ${d.empresa}. Segmento: ${d.segmento}. Faturamento mensal: ${d.faturamento}. Quero acelerar as vendas do meu e-commerce.`;
+      const msg = `Olá, Widen! Sou ${d.nome}, da ${d.empresa}. Segmento: ${d.segmento}. Faturamento mensal: ${d.faturamento}. Quero criar minha loja virtual.`;
       return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     }
 
