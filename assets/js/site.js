@@ -4,8 +4,8 @@
    ========================================================= */
 
 /* ---------- CONFIGURAÇÃO (preencher aqui) ---------- */
-// URL que recebe o POST em JSON do formulário, em paralelo à abertura do WhatsApp
-const WEBHOOK_URL = "https://n8n.widencreative.com/webhook/7493d3d9-32a0-425c-88ad-62c8c70a6ea1";
+// URL que recebe o POST em JSON do formulário
+const WEBHOOK_URL = "https://n8n.widencreative.com/webhook/form-ecommerce";
 // Número usado em todos os links de WhatsApp do site
 const WHATSAPP = "5527996971809";
 // Rastreamento: deixe vazio o que ainda não existe; nada é carregado sem ID.
@@ -527,11 +527,6 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
       return o;
     }
 
-    function linkWhats(d) {
-      const msg = `Olá, Widen! Sou ${d.nome}, da ${d.empresa}. Segmento: ${d.segmento}. Faturamento mensal: ${d.faturamento}. Quero criar minha loja virtual.`;
-      return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
-    }
-
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const todos = Object.keys(regras).map(validar);
@@ -552,10 +547,7 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
         ...utms(),
         enviado_em: new Date().toISOString(),
       };
-      const wa = linkWhats(dados);
-
-      // envia ao webhook sem esperar a resposta: o WhatsApp precisa abrir ainda dentro do clique,
-      // senão o navegador bloqueia. keepalive conclui o envio mesmo se a página for para segundo plano.
+      // keepalive conclui o envio mesmo se a página for para segundo plano
       fetch(WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -566,13 +558,11 @@ const META_PIXEL_ID = "2099934086979918"; // Pixel da Meta
         .catch((e) => console.warn("Falha no envio ao webhook:", e));
 
       rastrear("lead", { segmento: dados.segmento, faturamento: dados.faturamento });
-      window.open(wa, "_blank", "noopener");
-      mostrarSucesso(wa);
+      mostrarSucesso();
     });
 
-    function mostrarSucesso(wa) {
+    function mostrarSucesso() {
       const ok = $(".form-sucesso", form);
-      $("[data-whats-sucesso]", ok).href = wa;
       ok.hidden = false;
       $("h3", ok).setAttribute("tabindex", "-1");
       $("h3", ok).focus();
